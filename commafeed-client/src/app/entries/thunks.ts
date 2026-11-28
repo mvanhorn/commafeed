@@ -73,8 +73,10 @@ export const search = createAppAsyncThunk("entries/search", (arg: string, thunkA
 
 export const markEntry = createAppAsyncThunk(
     "entries/entry/mark",
-    (arg: { entry: Entry; read: boolean }) => {
-        client.entry.mark({
+    async (arg: { entry: Entry; read: boolean }) => {
+        // wait for the server to acknowledge the mark so that the thunk settles
+        // only once the new read state is visible to subsequent requests
+        await client.entry.mark({
             id: arg.entry.id,
             read: arg.read,
         })
