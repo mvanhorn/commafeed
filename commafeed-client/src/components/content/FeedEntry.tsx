@@ -96,11 +96,6 @@ const useStyles = tss
                         },
                     },
                 },
-                headerLink: {
-                    fontSize: `${fontSizePercentage}%`,
-                    color: "inherit",
-                    textDecoration: "none",
-                },
                 body: {
                     fontSize: `${fontSizePercentage}%`,
                     direction: rtl ? "rtl" : "ltr",
@@ -177,36 +172,35 @@ export function FeedEntry(props: Readonly<FeedEntryProps>) {
                 opened={props.contextMenuOpened}
                 onChange={props.onContextMenuChange}
             >
-                <a
-                    className={classes.headerLink}
-                    href={props.entry.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={props.onHeaderClick}
-                    onAuxClick={props.onHeaderClick}
+                <Box
+                    pos="relative"
+                    fz={`${fontSizePercentage}%`}
+                    px={paddingX}
+                    py={paddingY}
+                    {...swipeHandlers}
                     onContextMenuCapture={e => {
                         // keep the browser context menu when shift is pressed
                         if (e.shiftKey) e.stopPropagation()
                     }}
                 >
-                    <Box px={paddingX} py={paddingY} {...swipeHandlers}>
-                        {compactHeader && (
-                            <FeedEntryCompactHeader
-                                entry={props.entry}
-                                showStarIcon={showStarIcon}
-                                showExternalLinkIcon={showExternalLinkIcon}
-                            />
-                        )}
-                        {!compactHeader && (
-                            <FeedEntryHeader
-                                entry={props.entry}
-                                expanded={props.expanded}
-                                showStarIcon={showStarIcon}
-                                showExternalLinkIcon={showExternalLinkIcon}
-                            />
-                        )}
-                    </Box>
-                </a>
+                    {compactHeader && (
+                        <FeedEntryCompactHeader
+                            entry={props.entry}
+                            onHeaderClick={props.onHeaderClick}
+                            showStarIcon={showStarIcon}
+                            showExternalLinkIcon={showExternalLinkIcon}
+                        />
+                    )}
+                    {!compactHeader && (
+                        <FeedEntryHeader
+                            entry={props.entry}
+                            expanded={props.expanded}
+                            onHeaderClick={props.onHeaderClick}
+                            showStarIcon={showStarIcon}
+                            showExternalLinkIcon={showExternalLinkIcon}
+                        />
+                    )}
+                </Box>
             </FeedEntryContextMenu>
             {props.expanded && (
                 <Box px={paddingX} pb={paddingY} onClick={props.onBodyClick}>

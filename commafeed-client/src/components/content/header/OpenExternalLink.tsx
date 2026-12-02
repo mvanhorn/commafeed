@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro"
-import { ActionIcon, Anchor, Tooltip } from "@mantine/core"
+import { ActionIcon, Tooltip, VisuallyHidden } from "@mantine/core"
 import { TbExternalLink } from "react-icons/tb"
 import { Constants } from "@/app/constants"
 import { markEntry } from "@/app/entries/thunks"
@@ -23,12 +23,25 @@ export function OpenExternalLink(
     }
 
     return (
-        <Anchor href={props.entry.url} target="_blank" rel="noreferrer" onClick={onClick}>
-            <Tooltip label={<Trans>Open link</Trans>} openDelay={Constants.tooltip.delay}>
-                <ActionIcon variant="transparent" c="dimmed">
-                    <TbExternalLink size={18} />
-                </ActionIcon>
-            </Tooltip>
-        </Anchor>
+        <Tooltip label={<Trans>Open link</Trans>} openDelay={Constants.tooltip.delay}>
+            <ActionIcon
+                component="a"
+                href={props.entry.url}
+                target="_blank"
+                rel="noreferrer"
+                onClick={onClick}
+                onAuxClick={event => {
+                    if (event.button === 1) onClick(event)
+                }}
+                style={{ zIndex: 1, position: "relative" }}
+                variant="transparent"
+                c="dimmed"
+            >
+                <TbExternalLink size={18} />
+                <VisuallyHidden>
+                    <Trans>Open link</Trans>
+                </VisuallyHidden>
+            </ActionIcon>
+        </Tooltip>
     )
 }

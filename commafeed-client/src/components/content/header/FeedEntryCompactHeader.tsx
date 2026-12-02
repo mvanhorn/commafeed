@@ -6,9 +6,11 @@ import { Star } from "@/components/content/header/Star"
 import { RelativeDate } from "@/components/RelativeDate"
 import { OnDesktop } from "@/components/responsive/OnDesktop"
 import { tss } from "@/tss"
+import { FeedEntryHeaderLink } from "./FeedEntryHeader"
 import { FeedEntryTitle } from "./FeedEntryTitle"
 
 export interface FeedEntryHeaderProps {
+    onHeaderClick: (e: React.MouseEvent) => void
     entry: Entry
     showStarIcon?: boolean
     showExternalLinkIcon?: boolean
@@ -19,12 +21,18 @@ const useStyles = tss
         read: boolean
     }>()
     .create(({ colorScheme, read }) => ({
+        headerLink: {
+            flex: 1,
+            minWidth: 0,
+        },
         wrapper: {
             display: "flex",
             alignItems: "center",
             columnGap: "10px",
         },
         title: {
+            position: "relative",
+            zIndex: 1,
             flexGrow: 1,
             fontWeight: colorScheme === "light" && !read ? "bold" : "inherit",
             whiteSpace: "nowrap",
@@ -39,33 +47,45 @@ const useStyles = tss
             textOverflow: "ellipsis",
         },
         date: {
+            position: "relative",
+            zIndex: 1,
             whiteSpace: "nowrap",
         },
     }))
 
 export function FeedEntryCompactHeader(props: Readonly<FeedEntryHeaderProps>) {
-    const { classes } = useStyles({
+    const { classes, cx } = useStyles({
         read: props.entry.read,
     })
     return (
         <Box className={classes.wrapper}>
-            {props.showStarIcon && <Star entry={props.entry} />}
-            <Box>
-                <FeedFavicon url={props.entry.iconUrl} />
-            </Box>
-            <OnDesktop>
-                <Box c="dimmed" className={classes.feedName}>
-                    {props.entry.feedName}
+            {props.showStarIcon && (
+                <Box pos="relative" style={{ zIndex: 1 }}>
+                    <Star entry={props.entry} />
                 </Box>
-            </OnDesktop>
-            <Box className={classes.title}>
-                <FeedEntryTitle entry={props.entry} />
-            </Box>
-            <OnDesktop>
-                <Box c="dimmed" className={classes.date}>
-                    <RelativeDate date={props.entry.date} />
+            )}
+            <FeedEntryHeaderLink
+                className={cx(classes.wrapper, classes.headerLink)}
+                entry={props.entry}
+                onHeaderClick={props.onHeaderClick}
+            >
+                <Box>
+                    <FeedFavicon url={props.entry.iconUrl} />
                 </Box>
-            </OnDesktop>
+                <OnDesktop>
+                    <Box c="dimmed" className={classes.feedName}>
+                        {props.entry.feedName}
+                    </Box>
+                </OnDesktop>
+                <Box className={classes.title}>
+                    <FeedEntryTitle entry={props.entry} />
+                </Box>
+                <OnDesktop>
+                    <Box c="dimmed" className={classes.date}>
+                        <RelativeDate date={props.entry.date} />
+                    </Box>
+                </OnDesktop>
+            </FeedEntryHeaderLink>
             {props.showExternalLinkIcon && <OpenExternalLink entry={props.entry} />}
         </Box>
     )
